@@ -1,0 +1,74 @@
+Week 9 · Task A · design-matrix audit
+
+The two files, before any column is chosen
+  clinic_costs         1,400 rows, blanks 0, repeated rows 0, repeated patients 0
+  screening_outcomes   2,400 rows, blanks 0, repeated rows 0, repeated patients 0
+  no operator codes: lowest value in any numeric column is 0
+  severity_index is exactly 10.00 for 64 patients: the scale has a ceiling
+
+Matrix 1: nine measured columns, intercept, region with one level dropped
+  shape 1400 x 13,  rank 13
+  cond(X)    2.5180e+06   costs 6.4 of ~16 digits
+  cond(X'X)  6.3402e+12   costs 12.8 of ~16 digits
+  constant columns ['intercept'],  columns with a NaN none
+
+Matrix 2: the same with all four region columns
+  shape 1400 x 14,  rank 13,  DEFICIENT by 1
+  cond(X)    2.2827e+21   costs 16.0 of ~16 digits
+  cond(X'X)  5.2108e+42   costs 16.0 of ~16 digits
+  constant columns ['intercept'],  columns with a NaN none
+  dependent set: intercept − region=East − region=North − region=South − region=West = 0
+
+Matrix 3: intercept and the three cost components
+  shape 1400 x 4,  rank 4
+  cond(X)    7.6847e+04   costs 4.9 of ~16 digits
+  cond(X'X)  5.9055e+09   costs 9.8 of ~16 digits
+  constant columns ['intercept'],  columns with a NaN none
+
+  R2 of annual_cost_pkr on the three components: 1.0000000000;  largest gap between their sum and it: 0 PKR
+
+Does Week 8's twin_columns() find the dummy trap?
+  pairs above 0.95: none.  Correlations between the four: -0.38 to -0.28
+
+What inv(X'X) does on Matrix 2
+  raised nothing. Largest entry 8.80e+12. inv(X'X) times X'X should be I; it misses by up to 1,310,720
+
+Scale spread, sample sd
+  insured                       0.4798
+  chronic_conditions            1.1428
+  days_inpatient                1.5516
+  severity_index                2.3382
+  visits_year                   2.4816
+  bmi                           4.6900
+  distance_km                   8.3753
+  age_years                    14.8881
+  income_household_pkr    248,694.9972
+  income to bmi 53,027x;  widest to narrowest (income_household_pkr to insured) 518,382x
+
+R2 of the target on each column alone
+  severity_index           0.789
+  cost_inpatient_pkr       0.740   part of the target
+  cost_pharmacy_pkr        0.591   part of the target
+  cost_outpatient_pkr      0.565   part of the target
+  days_inpatient           0.562
+  visits_year              0.485
+  chronic_conditions       0.249
+  insured                  0.014
+  distance_km              0.003
+  age_years                0.002
+  bmi                      0.001
+  income_household_pkr     0.000
+
+Published checkpoints, Task A
+-----------------------------
+  [PASS] Matrix 1 shape and rank                        got [1400.   13.   13.]
+  [PASS] Matrix 1 cond(X)                               got 2517965.750315
+  [PASS] Matrix 2 shape and rank                        got [1400.   14.   13.]
+  [PASS] Matrix 3 rank                                  got 4.
+  [PASS] Matrix 3 R2                                    got 1.
+  [PASS] sd of income                                   got 248694.99716
+  [PASS] sd of bmi                                      got 4.689972
+  [PASS] income sd over bmi sd                          got 53026.973481
+  8/8 passed
+  Matrix 2 cond(X): published 2.4535e+21, here 2.2827e+21. Both only mean 'infinite': the smallest
+  singular value is rounding error, so its size depends on the machine.

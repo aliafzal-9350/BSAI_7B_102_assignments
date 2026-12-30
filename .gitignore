@@ -15,5 +15,5 @@ __pycache__/
 Thumbs.db
 .vscode/
 
-# Week 6 self-check output
-_selfcheck.png
+# Toolkit self-check output
+_*selfcheck.png

@@ -13,5 +13,8 @@
 | 4 | Time series, proportions and hierarchies | [week4/](week4/) |
 | 5 | Multivariate data and geospatial visualization | [week5/](week5/) |
 | 6 | Integration checkpoint: audit, clean, and one figure for the board | [week6/](week6/) |
+| 7 | Dashboards: from one figure to a page that answers a question | [week7/](week7/) |
+| 8 | Explore, clean and reduce: missing data, reversals, PCA and leakage | [week8/](week8/) |
+| 9 | Linear and logistic regression from scratch, and the honest number | [week9/](week9/) |
 
 Each week's folder has its own README, task list, data and notebooks.

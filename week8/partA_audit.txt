@@ -1,0 +1,238 @@
+
+==========================================================================
+district_health.csv — the district register
+==========================================================================
+rows 25, columns 12; exact duplicates 0
+dtypes: code=str, district=str, population=int64, households=int64, area_km2=float64, lon=float64, lat=float64, income_pc_usd=int64, clinics=int64, screened=int64, diagnosed=int64, staff_per_10k=float64
+codes typed another way: [('d13', 'D13'), ('D 20', 'D20')]
+row with no boundary: D00 'Qilabad Capital Territory', 2,890,000 people; its point falls inside D17 Qilabad: True
+   population with it 60,747,000, without it 57,857,000
+ranges of everything I divide by:
+   population       468,000 –   10,966,000
+   households        76,721 –    1,566,571
+   area_km2          16,746 –       95,678
+   screened          19,049 –      541,912
+   clinics                4 –           76
+positive rate, diagnosed ÷ screened: 18.40% – 35.16%; pooled 25.93%. The mean of the 24 rates is 26.18%, which is not a rate
+
+==========================================================================
+lab_batches.csv — the laboratory register
+==========================================================================
+rows 39, distinct batch_id 38, exact duplicates 1 (['B008'])
+machine labels as filed: {'Architect-ci4100': 11, 'Cobas-c702': 10, 'Cobas-c501': 9, 'Alinity-ci': 6, 'cobas c501': 1, 'COBAS-C501': 1}
+   after repair: {'Architect-ci4100': 11, 'Cobas-c501': 11, 'Cobas-c702': 10, 'Alinity-ci': 6}
+
+==========================================================================
+screening_panel.csv — as filed
+==========================================================================
+rows 9,300, columns 48: 14 read as text, 34 as numeric
+                        dtype  missing  distinct      min      max  constant  has_negative
+column                                                                                    
+patient_id                str        0      9000                       False         False
+district_code             str        0        26                       False         False
+district_name             str        0        62                       False         False
+visit_date                str        0       469                       False         False
+sex                       str        0         8                       False         False
+age_years               int64        0        73        0      999     False         False
+age_band                  str        0         4                       False         False
+urban_rural               str        0         3                       False         False
+batch_id                  str        0        45                       False         False
+smoking                   str        0        12                       False         False
+diet_quality              str        0         6                       False         False
+insurance                 str      338         3                       False         False
+activity_score        float64      444       925      0.0    100.0     False         False
+bmi                   float64      218       328      3.2    118.5     False         False
+sbp_mmhg                int64        0       135        0      214     False         False
+dbp_mmhg                int64        0       124        8      170     False         False
+pulse_bpm               int64        0        81       37      131     False         False
+glucose_mgdl          float64        0      1123     53.4    193.2     False         False
+glucose_mmol          float64        0      4260    2.964   10.721     False         False
+hba1c_pct             float64     2381       444     -1.0     9.36     False          True
+chol_total_mgdl       float64        0      1807     42.1    317.4     False         False
+hdl_mgdl              float64        0       669     -2.3     92.9     False          True
+trig_mgdl             float64        0      2336     26.0    744.7     False         False
+ldl_calc_mgdl         float64        0      1871    -36.3    266.4     False          True
+creatinine_mgdl       float64        0       145     0.45     2.32     False         False
+egfr                  float64        0       962     26.1    146.2     False         False
+hb_gdl                float64        0       107      8.4     21.2     False         False
+wbc_k                 float64        0       967     2.78     17.7     False         False
+platelets_k             int64        0       375       26      488     False         False
+alt_u                 float64        0       718      4.8    199.5     False         False
+ast_u                 float64        0       573      5.9     97.9     False         False
+tsh_miu               float64        0       598     0.33    11.95     False         False
+crp_mgl               float64        0      1122     0.05    43.18     False         False
+vitd_ngml             float64        0       439    -12.2   9999.0     False          True
+ferritin_ngml         float64        0      2172     -9.0    696.3     False          True
+albumin_gdl           float64      154       229     2.89     5.54     False         False
+sodium_mmol           float64        0       176    130.3    149.5     False         False
+potassium_mmol        float64        0       238     2.75     5.54     False         False
+plate_well_noise      float64        0      8700 -144.885  149.133     False          True
+machine_drift_units   float64        0      7426    269.4   732.88     False         False
+assay_counts_raw          str        0      6833                       False         False
+income_household_pkr    int64        0      6814    33500  8509800     False         False
+panel_version             str        0         1                        True         False
+consent_flag            int64        0         2        0        1     False         False
+cohort                    str        0         2                       False         False
+questionnaire_arm       int64        0         2        0        1     False         False
+meds_dispensed          int64        0         2        0        1     False         False
+diagnosis               int64        0         2        0        1     False         False
+
+==========================================================================
+repeated patient_id: two findings, not one
+==========================================================================
+   rows: 9300
+   exact_duplicate_rows: 240
+   distinct_keys: 9000
+   rows_with_repeated_key: 600
+   surplus_rows: 300
+   keys_whose_rows_conflict: 60
+   conflict_columns: {'visit_date': 60, 'glucose_mgdl': 60, 'glucose_mmol': 60, 'sbp_mmhg': 58}
+
+==========================================================================
+visit_date: two formats in one column
+==========================================================================
+yyyy-mm-dd 8,767, nn/nn/yyyy 533; field 1 runs to 31, field 2 to 11, so the day comes first
+   month-first would fail on 339 and silently accept 194, of which 15 have day = month and land right by luck
+visits run 2025-11-10 → 2026-09-23; main 2026-01-05 → 2026-09-23, pilot 2025-11-10 → 2025-12-15
+calibration after the last visit: [['B005', Timestamp('2027-03-18 00:00:00')]]
+batch_id not in the register: 135 rows, 7 ids (B900, B901, B902, B903, B904, B905, B906)
+   also: 32% of visits happened BEFORE their own batch's calibration date, and every batch spans months
+
+==========================================================================
+operator codes, impossible values and blanks (rows as filed)
+==========================================================================
+       column  code  rows   pct  share_of_column
+    age_years   999    42 0.452             0.45
+    hba1c_pct    -1   265 2.849             3.83
+    vitd_ngml  9999   100 1.075             1.08
+ferritin_ngml    -9    74 0.796             0.80
+   and by range: age_years = 0 in 15, sbp_mmhg = 0 in 12
+blanks: {'insurance': 338, 'activity_score': 444, 'bmi': 218, 'hba1c_pct': 2381, 'albumin_gdl': 154}
+what the codes did to the mean:
+   hba1c_pct     6.358 with the code in,    6.651 without
+   vitd_ngml   128.234 with the code in,   20.943 without
+   age_years    48.482 with the code in,   44.242 without
+
+the mechanism of the blanks, missingness_report():
+        column  missing  missing_pct      depends_most_on      d            mechanism
+     hba1c_pct     2646        28.45         glucose_mmol -0.887             not MCAR
+activity_score      444         4.77              crp_mgl  0.121 consistent with MCAR
+     insurance      338         3.63          platelets_k  0.139 consistent with MCAR
+           bmi      218         2.34 income_household_pkr -0.176 consistent with MCAR
+   albumin_gdl      154         1.66      creatinine_mgdl -0.208             not MCAR
+     vitd_ngml      100         1.08       potassium_mmol  0.227             not MCAR
+ ferritin_ngml       74         0.80      chol_total_mgdl  0.210             not MCAR
+     age_years       57         0.61              crp_mgl  0.307             not MCAR
+   hba1c_pct has two kinds of hole. Mean glucose: 88.7 where blank, 104.1 where coded -1, 110.1 where measured, 104.4 overall
+   so the blanks were chosen by the clinic and the -1s are the instrument failing at random. Priced in partB_imputation.md
+
+bmi outside 12–70: 44, from 3.2 to 118.5
+diastolic at or above systolic: 62 = 50 real pairs + 12 coded 0. In the 50, 'systolic' averages 81 and 'diastolic' 128: probably typed into each other's box
+age_band disagrees with age_years: 159 of 9,243 rows with a usable age
+   which one is right? eGFR was computed from age. Recomputed from age_years it matches the filed eGFR to 1.0 in all 159 rows, so age_years is right and the band is wrong
+
+==========================================================================
+spellings, and the joins
+==========================================================================
+   sex: 8 spellings {'F': 3664, 'M': 3521, 'Female': 477, 'Male': 456, 'f': 364, 'm': 352, ' F': 240, 'M ': 226}
+   smoking: 12 spellings {'never': 4333, 'current': 1714, 'former': 1392, 'Never': 457, 'NEVER': 359, 'non-smoker': 247, 'Current': 210, 'Former': 163, 'CURRENT': 134, 'FORMER': 129, 'smoker': 83, 'ex-smoker': 79}
+   diet_quality: 6 spellings {'fair': 3969, 'poor': 2738, 'good': 2072, 'fair ': 255, 'poor ': 154, 'good ': 112}
+   district_code: 26 spellings
+   district_name: 62 spellings
+district_code joins to district_health.csv as filed: 8,600 of 9,300
+every typed district name matches its code once case, spaces and hyphens are ignored
+cells repaired: {'sex': 2115, 'smoking': 1861, 'diet_quality': 521, 'district_code': 656, 'insurance': 338, 'district_name': 1127}
+assay_counts_raw: text in all 9,300 rows because of thousands separators ('25,817'); now 8,717 – 40,772
+
+==========================================================================
+derived, dependent and near-constant columns
+==========================================================================
+pairs above |r| = 0.95: [('glucose_mgdl', 'glucose_mmol', 0.999999), ('chol_total_mgdl', 'ldl_calc_mgdl', 0.965493)]
+exact linear combinations of the others: ['glucose_mgdl', 'glucose_mmol', 'chol_total_mgdl', 'hdl_mgdl', 'trig_mgdl', 'ldl_calc_mgdl']
+   two sets: {glucose_mgdl, glucose_mmol} and {chol_total, hdl, trig, ldl_calc}
+pairs above 0.80: 5; Friedewald residual at most 0.14; negative calculated LDL in 12 rows, where the equation breaks down
+one distinct value: ['panel_version'] ('v3.2'); near-constant: ['consent_flag'], 6 rows of 9,300 carry 0
+kept in the file, kept out of the analysis:
+   glucose_mmol          glucose_mgdl ÷ 18.0182
+   ldl_calc_mgdl         chol_total − hdl − trig/5 (Friedewald)
+   egfr                  computed from creatinine, age and sex
+   plate_well_noise      measures the plate, not the patient
+   machine_drift_units   measures the analyser, not the patient
+   assay_counts_raw      raw photon counts, before conversion to a result
+   income_household_pkr  self-reported money, not a lab measurement
+   meds_dispensed        recorded after the decision it would predict
+   questionnaire_arm     a randomised assignment: Task E's test bench
+
+==========================================================================
+the clean pass
+==========================================================================
+exact copies dropped 240, earlier of two disagreeing visits dropped 60, 9,000 patients left
+   the disagreeing visits are 3–32 days apart: a second visit, not a typo. Glucose changes by -0.3 on average (25.2 at most); the diagnosis changes in 0
+r(systolic, diastolic): 0.9232 with the 48 contradictory pairs blanked, 0.9231 if they were swapped back
+prevalence by age band, as filed → recomputed from age_years:
+   18-29  n 1,530 → 1,509   0.1275 → 0.1266
+   30-44  n 3,135 → 3,140   0.1997 → 0.1990
+   45-59  n 2,954 → 2,986   0.3077 → 0.3058
+   60+    n 1,381 → 1,365   0.4352 → 0.4410
+
+concentrations at or below zero: vitd_ngml 16, hdl_mgdl 1
+   the brief's reference keeps them. Before this rule: 5,679 complete rows, PC1–PC3 17.15, 11.43, 10.80%. After it: 5,665 and 17.15, 11.43, 10.78%
+consent_flag = 0: 6 patients, 0 positive. Prevalence without them 0.2592
+the panel is a sample: 9,000 of the 2,953,788 people the register says were screened (0.30%). Positive 25.90% here, 25.93% there
+
+==========================================================================
+published checkpoints: 51 of 51 match
+==========================================================================
+   PASS  register rows: 25
+   PASS  population if the extra row is kept: 60747000
+   PASS  rows that describe a district: 24
+   PASS  population over the 24 districts: 57857000
+   PASS  screened / diagnosed: (2953788, 766027)
+   PASS  pooled positive rate: 25.93
+   PASS  district range: (18.4, 35.16)
+   PASS  batch rows / distinct ids: (39, 38)
+   PASS  machine labels as filed: 6
+   PASS  machine labels after repair: 4
+   PASS  rows / columns: (9300, 48)
+   PASS  columns read as text / numeric: (14, 34)
+   PASS  distinct patient_id: 9000
+   PASS  byte-identical duplicates: 240
+   PASS  rows with a repeated key / surplus / conflicting: (600, 300, 60)
+   PASS  prevalence as filed: 0.2584
+   PASS  dates iso / dd-mm: (8767, 533)
+   PASS  month-first fails / silently wrong: (339, 194)
+   PASS  calibrations after the last visit: 1
+   PASS  orphan batch rows / ids: (135, 7)
+   PASS  blanks: (2381, 444, 338, 218, 154)
+   PASS  codes: hba1c -1 / vitd 9999 / ferritin -9: (265, 100, 74)
+   PASS  codes: age 999 / age 0 / sbp 0: (42, 15, 12)
+   PASS  insurance: literal N/A / truly empty: (338, 0)
+   PASS  means with the codes left in: (6.36, 128.23, 48.48)
+   PASS  means with the codes removed: (6.65, 20.94, 44.24)
+   PASS  hba1c unusable, blank or coded: 2646
+   PASS  mean glucose, hba1c usable / blank or coded: (110.1, 90.2)
+   PASS  bmi outside 12–70: 44
+   PASS  dbp >= sbp: 62
+   PASS  age_band disagrees / usable ages: (159, 9243)
+   PASS  spellings of sex: 8
+   PASS  spellings of smoking: 12
+   PASS  spellings of diet_quality: 6
+   PASS  spellings of district_code: 26
+   PASS  spellings of district_name: 62
+   PASS  district join, both as filed: 8600
+   PASS  district join after repair: 9300
+   PASS  pairs above 0.95 / dependent columns: (2, 6)
+   PASS  r(glucose_mgdl, glucose_mmol): 0.999999
+   PASS  Friedewald residual: 0.14
+   PASS  constant / near-constant: (['panel_version'], ['consent_flag'], 6)
+   PASS  rows after cleaning: 9000
+   PASS  prevalence after cleaning: (0.259, 2331)
+   PASS  sex: {'F': 4604, 'M': 4396}
+   PASS  smoking: {'never': 5221, 'current': 2062, 'former': 1717}
+   PASS  districts: (24, 24)
+   PASS  r(sbp, dbp): 0.9232
+   PASS  prevalence by age_band as filed: (0.1275, 0.1997, 0.3077, 0.4352)
+   PASS  complete rows before the last rule: 5679
+   PASS  standardised PC1/PC2/PC3 before the last rule: (17.15, 11.43, 10.8)
+
+wrote clean/ (district_health.csv, lab_batches.csv, screening_panel.csv), partA_audit.txt, partA_decisions.md

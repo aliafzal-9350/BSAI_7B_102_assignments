@@ -1,0 +1,6 @@
+# Versions this week was run with (Python 3.14.7). Nothing else is imported.
+# scikit-learn is only the oracle: three comparisons, in partB, partD and partE.
+pandas==3.0.6
+numpy==2.5.1
+matplotlib==3.11.2
+scikit-learn==1.9.1
